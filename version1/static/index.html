@@ -1,0 +1,894 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>People's Food - Modern</title>
+
+  <!-- Fonts & Icons -->
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.1.3/css/bootstrap.min.css" rel="stylesheet">
+
+  <!-- Vue & Axios -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/vue/3.3.4/vue.global.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/axios/1.4.0/axios.min.js"></script>
+
+  <style>
+    /* ---------- Color palette (material-inspired) ---------- */
+    :root{
+      --soft-yellow: #F8E9A1;
+      --coral: #F76C6C;
+      --sky: #A8D0E6;
+      --deep-blue: #374785;
+      --navy: #24305E;
+      --bg: #F7FAFC;
+      --card-bg: #FFFFFF;
+      --muted: #6B7280;
+    }
+
+    /* Reset & base */
+    *{box-sizing:border-box}
+    html { scroll-behavior: smooth; }
+    body{
+      margin:0;
+      font-family: 'Poppins', system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+      background: linear-gradient(180deg, #fbfdff 0%, var(--bg) 100%);
+      color: #0f172a;
+      -webkit-font-smoothing:antialiased;
+      -moz-osx-font-smoothing:grayscale;
+      min-height:100vh;
+      padding-bottom:40px;
+    }
+
+    /* ---------- Top navigation ---------- */
+    .topbar {
+      position: fixed;
+      left:0; right:0; top:0;
+      height:72px;
+      display:flex;
+      align-items:center;
+      z-index:1200;
+      backdrop-filter: blur(6px);
+      background: linear-gradient(180deg, rgba(255,255,255,0.6), rgba(255,255,255,0.45));
+      border-bottom: 1px solid rgba(36,48,94,0.04);
+      box-shadow: 0 6px 18px rgba(36,48,94,0.06);
+    }
+    .container-top {
+      display:flex; align-items:center; width:100%; gap:16px;
+      justify-content:space-between;
+    }
+    .brand {
+      display:flex; align-items:center; gap:12px;
+    }
+    .brand .logo {
+      width:46px; height:46px; border-radius:12px;
+      background: linear-gradient(135deg,var(--sky),var(--soft-yellow));
+      display:flex; align-items:center; justify-content:center;
+      font-weight:800; color: var(--navy); box-shadow: 0 6px 18px rgba(36,48,94,0.08);
+      border: 2px solid rgba(255,255,255,0.6);
+      font-size:18px;
+    }
+    .brand .title { font-weight:700; letter-spacing: -0.4px; color:var(--navy); font-size:18px; }
+    .nav-actions { display:flex; gap:10px; align-items:center; }
+
+    .btn-ghost {
+      background: transparent;
+      border: 1px solid rgba(36,48,94,0.08);
+      padding:8px 14px;
+      border-radius:10px;
+      font-weight:600;
+      color: var(--deep-blue);
+      transition: all .18s ease;
+      box-shadow: none;
+    }
+    .btn-ghost:hover { transform: translateY(-3px); box-shadow: 0 10px 30px rgba(55,71,133,0.06); }
+
+    .btn-accent {
+      background: linear-gradient(135deg,var(--deep-blue),var(--navy));
+      color:white; border:none; padding:9px 16px; border-radius:12px; font-weight:700;
+      transition: transform .16s ease, box-shadow .16s ease;
+      box-shadow: 0 10px 30px rgba(36,48,94,0.12);
+    }
+    .btn-accent:hover { transform: translateY(-3px); }
+
+    /* ---------- Main layout ---------- */
+    .main {
+      max-width:1200px; margin:92px auto 40px; padding:24px;
+      display:grid; grid-template-columns: 1fr; gap:24px;
+    }
+
+    /* Hero: split card */
+    .hero {
+      display:grid;
+      grid-template-columns: 1fr 420px;
+      gap:18px;
+      background: transparent;
+    }
+    .hero-left {
+      background: linear-gradient(180deg, rgba(255,255,255,0.9), #ffffff);
+      border-radius:18px; padding:36px; min-height:320px;
+      box-shadow: 0 18px 40px rgba(36,48,94,0.06);
+      display:flex; flex-direction:column; justify-content:space-between;
+      overflow:hidden;
+    }
+    .hero-left .headline {
+      font-size:32px; font-weight:700; color:var(--navy);
+      margin-bottom:6px;
+    }
+    .hero-left .sub { color:var(--muted); margin-bottom:18px; font-size:15px; }
+    .hero-left .illustration {
+      height:220px; border-radius:12px; background: linear-gradient(180deg,var(--sky),#E7F2FA);
+      display:flex; align-items:center; justify-content:center; color:var(--navy);
+      box-shadow: inset 0 -8px 30px rgba(36,48,94,0.02);
+      font-weight:700;
+    }
+
+    /* Quote card cluster (replaces color swatches) */
+    .quotes {
+      display:grid;
+      gap:12px;
+      align-content:start;
+    }
+
+    .quote-card {
+      border-radius:14px;
+      padding:18px;
+      display:flex;
+      gap:14px;
+      align-items:flex-start;
+      box-shadow: 0 14px 35px rgba(36,48,94,0.06);
+      border: 1px solid rgba(36,48,94,0.04);
+      background: linear-gradient(180deg, #fff, #fbfdff);
+      transition: transform .18s cubic-bezier(.22,.9,.32,1), box-shadow .18s ease;
+      overflow:hidden;
+    }
+    .quote-card:hover { transform: translateY(-6px); box-shadow: 0 30px 70px rgba(36,48,94,0.12); }
+
+    .quote-emoji {
+      font-size:34px;
+      line-height:1;
+      width:64px; height:64px;
+      display:flex; align-items:center; justify-content:center;
+      border-radius:12px;
+      flex-shrink:0;
+      background: linear-gradient(135deg, rgba(255,255,255,0.6), rgba(255,255,255,0.3));
+      box-shadow: inset 0 -8px 18px rgba(0,0,0,0.03);
+    }
+
+    .quote-body {
+      display:flex; flex-direction:column; gap:6px;
+      flex:1;
+    }
+    .quote-text {
+      font-weight:700; color:var(--navy); font-size:15px;
+    }
+    .quote-sub {
+      color:var(--muted); font-size:13px;
+    }
+
+    /* Decorative SVG accent (small) */
+    .svg-accent { width:54px; height:54px; opacity:0.92; flex-shrink:0; }
+
+    /* Card color accent variants */
+    .accent-yellow { border-left:6px solid rgba(248,233,161,0.9); }
+    .accent-coral  { border-left:6px solid rgba(247,108,108,0.9); }
+    .accent-sky    { border-left:6px solid rgba(168,208,230,0.9); }
+
+    /* ---------- Card styles throughout ---------- */
+    .card-modern {
+      background: var(--card-bg);
+      border-radius:14px;
+      padding:18px;
+      box-shadow: 0 14px 35px rgba(36,48,94,0.06);
+      border: 1px solid rgba(36,48,94,0.04);
+    }
+    h2.section-title { font-size:20px; font-weight:700; color:var(--navy); margin:0 0 14px 0; }
+
+    /* Dashboard buttons */
+    .segmented { display:flex; gap:8px; background: transparent; padding:6px; border-radius:12px; }
+    .segmented .seg-btn {
+      border-radius:10px; padding:8px 12px; font-weight:600; font-size:13px; border: none;
+      background: transparent; color:var(--deep-blue); box-shadow:none;
+      transition: all .14s ease;
+    }
+    .segmented .seg-btn.active {
+      background: linear-gradient(135deg,var(--sky),var(--soft-yellow));
+      color: var(--navy); box-shadow: 0 10px 30px rgba(36,48,94,0.06);
+    }
+
+    /* Recipe card modern */
+    .recipe-card {
+      border-radius:12px; overflow:hidden; display:flex; gap:12px; align-items:center;
+      padding:14px; background:linear-gradient(180deg,#fff,#fbfdff); transition: transform .16s ease;
+    }
+    .recipe-card:hover { transform: translateY(-6px); box-shadow:0 20px 50px rgba(36,48,94,0.08); }
+    .recipe-meta { flex:1; }
+    .badge-status { font-weight:700; padding:6px 10px; border-radius:10px; font-size:12px; }
+
+    .badge-draft { background:#E6E9F2; color:var(--navy); }
+    .badge-submitted { background:#FFF7ED; color:var(--coral); }
+    .badge-approved { background: linear-gradient(135deg,#10b981,#06b6a4); color:white; }
+    .badge-rejected { background:#FFEFEF; color:#d33; }
+
+    /* Stat box */
+    .stat {
+      border-radius:12px; padding:18px; display:flex; align-items:center; gap:12px; justify-content:space-between;
+      background: linear-gradient(90deg, rgba(255,255,255,0.6), rgba(250,250,255,0.6));
+      box-shadow: 0 12px 30px rgba(36,48,94,0.05);
+    }
+    .stat h3 { margin:0; color:var(--navy); font-size:20px; font-weight:800; }
+    .stat p { margin:0; color:var(--muted); }
+
+    /* Grid of available recipes */
+    .grid-3 { display:grid; grid-template-columns: repeat(3, 1fr); gap:16px; }
+
+    /* Cart item style */
+    .cart-item { display:flex; justify-content:space-between; align-items:center; gap:12px; padding:12px; border-radius:10px; background:#fff; border:1px solid rgba(36,48,94,0.03); }
+
+    /* Modal modern */
+    .modal-content { border-radius:12px; overflow:hidden; border:none; box-shadow: 0 30px 80px rgba(36,48,94,0.12); }
+    .modal-header { border-bottom: none; background: linear-gradient(180deg,#fff,#fbfdff); }
+
+    /* Utility */
+    .muted { color:var(--muted); font-size:13px; }
+    .small { font-size:13px; }
+    .mb-2 { margin-bottom:8px; }
+    .mb-3 { margin-bottom:12px; }
+
+    /* Animations: subtle fade/slide */
+    .fade-in-up { animation: fadeUp .6s cubic-bezier(.22,.9,.32,1) both; }
+    @keyframes fadeUp {
+      from { opacity:0; transform: translateY(12px); }
+      to { opacity:1; transform: translateY(0); }
+    }
+
+    /* Parallax-like subtle translate on scroll - using transform when visible */
+    .parallax { transform: translateY(0); transition: transform 0.6s cubic-bezier(.22,.9,.32,1); }
+    .parallax.off { transform: translateY(8px); opacity:0.96; }
+
+    /* Responsive */
+    @media (max-width: 980px) {
+      .hero { grid-template-columns: 1fr; }
+      .grid-3 { grid-template-columns: repeat(2, 1fr); }
+      .quotes { grid-auto-rows: auto; }
+    }
+    @media (max-width: 620px) {
+      .grid-3 { grid-template-columns: 1fr; }
+      .brand .title{ display:none; }
+      .topbar { height:64px; }
+    }
+  </style>
+</head>
+<body>
+  <div id="app">
+    <!-- Top nav -->
+    <header class="topbar">
+      <div class="container container-top">
+        <div class="brand">
+          <div class="logo">PF</div>
+          <div>
+            <div class="title">People's Food</div>
+            <div class="muted small">Share • Validate • Earn</div>
+          </div>
+        </div>
+
+        <div class="nav-actions">
+          <template v-if="!user">
+            <button class="btn-ghost" data-bs-toggle="modal" data-bs-target="#loginModal">Login</button>
+            <button class="btn-accent" data-bs-toggle="modal" data-bs-target="#registerModal">Register</button>
+          </template>
+          <template v-else>
+            <div style="display:flex; align-items:center; gap:12px;">
+              <div style="text-align:right;">
+                <div style="font-weight:700; color:var(--navy)">{{ user.full_name }}</div>
+                <div class="muted small">{{ user.role }}</div>
+              </div>
+              <button class="btn-ghost" @click="logout">Logout</button>
+            </div>
+          </template>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main container -->
+    <main class="main container">
+      <!-- Hero -->
+      <section class="hero fade-in-up">
+        <div class="hero-left card-modern">
+          <div>
+            <div class="headline">People's Food — Share recipes, get chef-validated meal kits</div>
+            <div class="sub">A vibrant platform where contributors submit recipes, chefs validate and create meal kits, and customers shop delicious, curated meal kits.</div>
+          </div>
+
+          <div style="display:flex; gap:12px; align-items:center; justify-content:space-between; margin-top:12px;">
+            <div style="display:flex; gap:12px;">
+              <button class="btn-accent" data-bs-toggle="modal" data-bs-target="#registerModal">Get Started</button>
+              <button class="btn-ghost" @click="switchView('browse')">Browse Meal Kits</button>
+            </div>
+
+            <div class="illustration" aria-hidden="true">
+              <div>
+                <div style="font-size:12px; color:var(--navy); opacity:0.85; font-weight:700">Chef-curated</div>
+                <div style="font-size:22px; color:var(--navy); font-weight:900">Meal Kits</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Quote cards cluster -->
+        <aside class="quotes">
+          <!-- Quote 1: Food + Love -->
+          <div class="quote-card accent-yellow parallax" data-quote="1">
+            <div class="quote-emoji" aria-hidden="true">🍞</div>
+            <div class="quote-body">
+              <div class="quote-text">“Cooking is love made visible.”</div>
+              <div class="quote-sub">— Let your recipes carry heart and flavor to everyone who tastes them.</div>
+            </div>
+            <!-- small SVG fork accent -->
+            <svg class="svg-accent" viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+              <g fill="none" stroke="#374785" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M20 6v16"></path>
+                <path d="M28 6v12"></path>
+                <path d="M36 6v12"></path>
+                <path d="M24 34c4 2 16 2 18-6 0 0 2-8 0-12" opacity="0.9"></path>
+                <path d="M18 48c0 4 4 8 12 8s12-4 12-8" opacity="0.6"></path>
+              </g>
+            </svg>
+          </div>
+
+          <!-- Quote 2: Storytelling -->
+          <div class="quote-card accent-coral parallax" data-quote="2">
+            <div class="quote-emoji" aria-hidden="true">🍲</div>
+            <div class="quote-body">
+              <div class="quote-text">“Every recipe tells a story — yours can inspire millions.”</div>
+              <div class="quote-sub">— Share your process, memories, and twists. Great dishes start with a spark.</div>
+            </div>
+            <!-- small SVG heart accent -->
+            <svg class="svg-accent" viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+              <path d="M32 54s-20-12-24-20c-3-6 1-12 7-12 4 0 7 3 9 6 2-3 5-6 9-6 6 0 10 6 7 12-4 8-24 20-24 20z" fill="#F76C6C" opacity="0.95"/>
+            </svg>
+          </div>
+
+          <!-- Quote 3: Connection -->
+          <div class="quote-card accent-sky parallax" data-quote="3">
+            <div class="quote-emoji" aria-hidden="true">🧑‍🍳</div>
+            <div class="quote-body">
+              <div class="quote-text">“Good food connects hearts more than words ever can.”</div>
+              <div class="quote-sub">— Build meals that bring people together — one plate at a time.</div>
+            </div>
+            <!-- small SVG plate & spoon accent -->
+            <svg class="svg-accent" viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+              <circle cx="30" cy="30" r="16" fill="#A8D0E6" opacity="0.96"></circle>
+              <path d="M50 12c-1 4-8 12-4 18" stroke="#24305E" stroke-width="2" stroke-linecap="round" fill="none"></path>
+            </svg>
+          </div>
+        </aside>
+      </section>
+
+      <!-- Message area -->
+      <div v-if="message" class="mb-3 fade-in-up">
+        <div :class="['card-modern', messageType === 'success' ? '' : '']">
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <div style="font-weight:700; color:var(--navy)">{{ message }}</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Role-specific dashboards -->
+      <div v-if="user && user.role === 'contributor'" class="fade-in-up">
+        <div class="card-modern">
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <h2 class="section-title">Contributor Dashboard</h2>
+            <div class="segmented" role="tablist">
+              <button class="seg-btn" :class="{ 'active': currentView === 'myRecipes' }" @click="switchView('myRecipes')">My Recipes</button>
+              <button class="seg-btn" :class="{ 'active': currentView === 'newRecipe' }" @click="currentView = 'newRecipe'">New Recipe</button>
+              <button class="seg-btn" :class="{ 'active': currentView === 'earnings' }" @click="switchView('earnings')">Earnings</button>
+            </div>
+          </div>
+
+          <!-- New Recipe -->
+          <div v-if="currentView === 'newRecipe'" class="mt-3">
+            <form @submit.prevent="submitRecipe">
+              <div class="row g-2">
+                <div class="col-md-6"><input class="form-control" v-model="newRecipe.title" placeholder="Recipe title" required></div>
+                <div class="col-md-6"><select class="form-select" v-model="newRecipe.difficulty_level" required>
+                  <option value="">Difficulty</option>
+                  <option value="beginner">Beginner</option>
+                  <option value="intermediate">Intermediate</option>
+                  <option value="advanced">Advanced</option>
+                </select></div>
+              </div>
+
+              <div class="row g-2 mt-2">
+                <div class="col-md-6"><textarea class="form-control" v-model="newRecipe.ingredients" placeholder="Ingredients (one per line)" rows="4" required></textarea></div>
+                <div class="col-md-6"><textarea class="form-control" v-model="newRecipe.instructions" placeholder="Instructions" rows="4" required></textarea></div>
+              </div>
+
+              <div class="row g-2 mt-2">
+                <div class="col-md-4"><input type="number" class="form-control" v-model="newRecipe.prep_time_minutes" placeholder="Prep (min)" required></div>
+                <div class="col-md-4"><input type="number" class="form-control" v-model="newRecipe.cook_time_minutes" placeholder="Cook (min)" required></div>
+                <div class="col-md-4"><input type="number" class="form-control" v-model="newRecipe.servings" placeholder="Servings" required></div>
+              </div>
+
+              <div style="display:flex; justify-content:flex-end; margin-top:12px;">
+                <button class="btn-accent" type="submit">Submit Recipe</button>
+              </div>
+            </form>
+          </div>
+
+          <!-- My Recipes -->
+          <div v-if="currentView === 'myRecipes'" class="mt-3">
+            <div v-for="recipe in recipes" :key="recipe.recipe_id" class="recipe-card mb-2">
+              <div class="recipe-meta">
+                <div style="display:flex; justify-content:space-between; align-items:center;">
+                  <div style="font-weight:700">{{ recipe.title }}</div>
+                  <div>
+                    <span class="badge-status"
+                      :class="{
+                        'badge-draft': recipe.status === 'draft',
+                        'badge-submitted': recipe.status === 'submitted',
+                        'badge-approved': recipe.status === 'approved',
+                        'badge-rejected': recipe.status === 'rejected'
+                      }">{{ recipe.status }}</span>
+                  </div>
+                </div>
+                <div class="muted small mt-1">{{ recipe.description }}</div>
+                <p v-if="recipe.chef_notes" class="mt-2 mb-0 small"><strong>Chef:</strong> {{ recipe.chef_notes }}</p>
+              </div>
+
+              <div style="display:flex; gap:8px; align-items:center;">
+                <button v-if="recipe.status === 'draft'" class="btn-ghost" @click="submitForReview(recipe.recipe_id)">Submit</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Earnings -->
+          <div v-if="currentView === 'earnings' && earnings" class="mt-3">
+            <div class="stat mb-3">
+              <div>
+                <h3>${{ earnings.total_earnings.toFixed(2) }}</h3>
+                <p class="muted">Total earnings</p>
+              </div>
+              <div style="font-weight:700; color:var(--navy)">{{ earnings.recipe_earnings.length }} recipes</div>
+            </div>
+
+            <div v-for="r in earnings.recipe_earnings" :key="r.recipe_id" class="card-modern mb-2">
+              <div style="display:flex; justify-content:space-between; align-items:center;">
+                <div>
+                  <div style="font-weight:700">{{ r.title }}</div>
+                  <div class="muted small">Sales: {{ r.total_sales }} • Revenue: ${{ r.total_revenue.toFixed(2) }}</div>
+                </div>
+                <div style="font-weight:800; color:var(--deep-blue)">${{ r.earnings.toFixed(2) }}</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Chef Dashboard -->
+      <div v-if="user && user.role === 'chef'" class="fade-in-up">
+        <div class="card-modern">
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <h2 class="section-title">Chef Dashboard</h2>
+            <div>
+              <button class="btn-accent" @click="loadPendingRecipes">Refresh Pending</button>
+            </div>
+          </div>
+
+          <div class="mt-3" v-for="recipe in pendingRecipes" :key="recipe.recipe_id">
+            <div class="card-modern mb-3">
+              <div style="display:flex; gap:12px; align-items:flex-start;">
+                <div style="flex:1">
+                  <div style="font-weight:800">{{ recipe.title }}</div>
+                  <div class="muted small">{{ recipe.description }}</div>
+                  <p class="small mb-1"><strong>Ingredients:</strong><br>{{ recipe.ingredients }}</p>
+                  <p class="small"><strong>Instructions:</strong><br>{{ recipe.instructions }}</p>
+                  <div class="muted small">Time: {{ recipe.prep_time_minutes }}min + {{ recipe.cook_time_minutes }}min • Servings: {{ recipe.servings }}</div>
+                </div>
+
+                <div style="width:260px">
+                  <textarea class="form-control mb-2" v-model="recipe.review_notes" placeholder="Chef notes"></textarea>
+                  <input class="form-control mb-2" type="number" v-model="recipe.review_price" placeholder="Meal Kit Price" step="0.01">
+                  <input class="form-control mb-2" type="number" v-model="recipe.review_inventory" placeholder="Initial Inventory">
+                  <div style="display:flex; gap:8px;">
+                    <button class="btn-accent" @click="reviewRecipe(recipe.recipe_id, 'approved', recipe.review_notes, recipe.review_price, recipe.review_inventory)">Approve</button>
+                    <button class="btn-ghost" @click="reviewRecipe(recipe.recipe_id, 'rejected', recipe.review_notes)">Reject</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Customer Dashboard -->
+      <div v-if="user && user.role === 'customer'" class="fade-in-up">
+        <div class="card-modern">
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <h2 class="section-title">Customer Dashboard</h2>
+            <div class="segmented">
+              <button class="seg-btn" :class="{ 'active': currentView === 'browse' }" @click="switchView('browse')">Browse</button>
+              <button class="seg-btn" :class="{ 'active': currentView === 'cart' }" @click="currentView = 'cart'">Cart ({{ cart.length }})</button>
+              <button class="seg-btn" :class="{ 'active': currentView === 'orders' }" @click="switchView('orders')">Orders</button>
+            </div>
+          </div>
+
+          <!-- Browse -->
+          <div v-if="currentView === 'browse'" class="mt-3">
+            <div class="grid-3">
+              <div v-for="recipe in availableRecipes" :key="recipe.recipe_id" class="recipe-card">
+                <div style="width:68px; height:68px; border-radius:10px; background: linear-gradient(135deg,var(--sky),#eaf6ff); display:flex; align-items:center; justify-content:center; font-weight:800; color:var(--navy)">
+                  {{ recipe.title.slice(0,1) }}
+                </div>
+                <div style="flex:1;">
+                  <div style="font-weight:700">{{ recipe.title }}</div>
+                  <div class="muted small">{{ recipe.description }}</div>
+                  <div style="margin-top:6px; font-weight:800; color:var(--deep-blue)">${{ recipe.meal_kit_price }}</div>
+                </div>
+                <div style="display:flex; flex-direction:column; gap:8px; align-items:flex-end;">
+                  <div class="small muted">{{ recipe.prep_time_minutes + recipe.cook_time_minutes }} min</div>
+                  <button class="btn-accent btn-sm" @click="addToCart(recipe)">Add</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Cart -->
+          <div v-if="currentView === 'cart'" class="mt-3">
+            <div v-if="cart.length === 0" class="text-center muted">Your cart is empty</div>
+            <div v-else>
+              <div v-for="(item, idx) in cart" :key="idx" class="card-modern mb-3">
+                <div style="display:grid; grid-template-columns: 120px 1fr auto; gap:16px; align-items:start;">
+                  <!-- Recipe Image -->
+                  <div style="width:120px; height:100px; border-radius:8px; overflow:hidden; background:#f0f0f0;">
+                    <img 
+                      :src="item.image_url || 'https://via.placeholder.com/120x100?text=' + item.title.replace(/ /g, '+')" 
+                      :alt="item.title"
+                      style="width:100%; height:100%; object-fit:cover;"
+                      @error="$event.target.src = 'https://via.placeholder.com/120x100?text=' + item.title.replace(/ /g, '+')">
+                  </div>
+                  
+                  <!-- Item Details -->
+                  <div>
+                    <div style="font-weight:700; font-size:16px;">{{ item.title }}</div>
+                    <div class="muted small mt-2">${{ item.meal_kit_price }} x {{ item.quantity }} = <strong>${{ (item.meal_kit_price * item.quantity).toFixed(2) }}</strong></div>
+                    <div class="muted small" style="margin-top:4px;">Qty: {{ item.quantity }}</div>
+                  </div>
+                  
+                  <!-- Actions -->
+                  <div style="display:flex; flex-direction:column; gap:8px; align-items:center;">
+                    <div style="display:flex; gap:8px;">
+                      <button class="btn-ghost" @click="updateQuantity(idx, -1)">-</button>
+                      <button class="btn-ghost" @click="updateQuantity(idx, 1)">+</button>
+                    </div>
+                    <button class="btn-ghost btn-sm" @click="removeFromCart(idx)">Remove</button>
+                  </div>
+                </div>
+              </div>
+
+              <div class="card-modern mt-3">
+                <div style="display:flex; justify-content:space-between; align-items:center;">
+                  <div>
+                    <div style="font-weight:800">Total</div>
+                    <div class="muted small">${{ cartTotal.toFixed(2) }}</div>
+                  </div>
+                  <div style="width:50%;">
+                    <textarea class="form-control mb-2" v-model="shippingAddress" placeholder="Shipping Address" rows="2"></textarea>
+                    <button class="btn-accent w-100" @click="placeOrder">Place Order</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Orders -->
+          <div v-if="currentView === 'orders'" class="mt-3">
+            <div v-for="order in orders" :key="order.order_id" class="card-modern mb-2">
+              <div style="display:flex; justify-content:space-between; align-items:center;">
+                <div>
+                  <div style="font-weight:700">Order #{{ order.order_number }}</div>
+                  <div class="muted small">Created: {{ new Date(order.created_at).toLocaleDateString() }}</div>
+                </div>
+                <div style="text-align:right">
+                  <div style="font-weight:800">${{ order.total_amount }}</div>
+                  <div class="badge-status badge-draft" style="display:inline-block; margin-top:6px;">{{ order.status }}</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Admin -->
+      <div v-if="user && user.role === 'admin'" class="fade-in-up">
+        <div class="card-modern">
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <h2 class="section-title">Admin Dashboard</h2>
+            <div><button class="btn-accent" @click="loadAnalytics">Load Analytics</button></div>
+          </div>
+
+          <div v-if="analytics" class="mt-3" style="display:grid; grid-template-columns:repeat(3,1fr); gap:16px">
+            <div class="stat"><div><h3>{{ analytics.total_users }}</h3><p class="muted">Total Users</p></div></div>
+            <div class="stat"><div><h3>{{ analytics.total_recipes }}</h3><p class="muted">Total Recipes</p></div></div>
+            <div class="stat"><div><h3>${{ analytics.total_revenue.toFixed(2) }}</h3><p class="muted">Total Revenue</p></div></div>
+            <div class="stat"><div><h3>{{ analytics.approved_recipes }}</h3><p class="muted">Approved Recipes</p></div></div>
+            <div class="stat"><div><h3>{{ analytics.pending_recipes }}</h3><p class="muted">Pending Reviews</p></div></div>
+            <div class="stat"><div><h3>{{ analytics.total_orders }}</h3><p class="muted">Total Orders</p></div></div>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <!-- Login Modal (IDs preserved) -->
+    <div class="modal fade" id="loginModal" tabindex="-1">
+      <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+          <div class="modal-header">
+            <h5 class="modal-title">Login</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+          </div>
+          <div class="modal-body">
+            <form @submit.prevent="login">
+              <input type="text" class="form-control mb-2" v-model="loginForm.username" placeholder="Username" required>
+              <input type="password" class="form-control mb-2" v-model="loginForm.password" placeholder="Password" required>
+              <button type="submit" class="btn-accent w-100">Login</button>
+            </form>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Register Modal (IDs preserved) -->
+    <div class="modal fade" id="registerModal" tabindex="-1">
+      <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+          <div class="modal-header">
+            <h5 class="modal-title">Register</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+          </div>
+          <div class="modal-body">
+            <form @submit.prevent="register">
+              <input type="text" class="form-control mb-2" v-model="registerForm.full_name" placeholder="Full Name" required>
+              <input type="text" class="form-control mb-2" v-model="registerForm.username" placeholder="Username" required>
+              <input type="email" class="form-control mb-2" v-model="registerForm.email" placeholder="Email" required>
+              <input type="password" class="form-control mb-2" v-model="registerForm.password" placeholder="Password" required>
+              <select class="form-select mb-2" v-model="registerForm.role" required>
+                <option value="">Select Role</option>
+                <option value="contributor">Contributor</option>
+                <option value="chef">Chef</option>
+                <option value="customer">Customer</option>
+                <option value="admin">Admin</option>
+              </select>
+              <button type="submit" class="btn-accent w-100">Register</button>
+            </form>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Bootstrap JS (modal support) -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.1.3/js/bootstrap.bundle.min.js"></script>
+
+  <!-- Vue App (logic preserved) -->
+  <script>
+    const { createApp } = Vue;
+
+    createApp({
+      data() {
+        return {
+          // Determine API base dynamically:
+          // - If running on localhost, use local backend
+          // - If an explicit override is provided via window.__API_BASE__, use that
+          // - Otherwise use the deployed Heroku app
+          apiUrl: (function(){
+            if (window.__API_BASE__) return window.__API_BASE__ + '/api';
+            if (location.hostname === 'localhost' || location.hostname === '127.0.0.1') return 'http://localhost:8000/api';
+            return 'https://people-food-platform-f23dd8d086fb.herokuapp.com/api';
+          })(),
+          user: null,
+          token: null,
+          message: '',
+          messageType: 'success',
+          currentView: 'myRecipes',
+          loginForm: { username: '', password: '' },
+          registerForm: { email: '', username: '', full_name: '', password: '', role: '' },
+          newRecipe: { title: '', description: '', ingredients: '', instructions: '', prep_time_minutes: '', cook_time_minutes: '', servings: '', difficulty_level: '' },
+          recipes: [],
+          pendingRecipes: [],
+          availableRecipes: [],
+          cart: [],
+          orders: [],
+          earnings: null,
+          analytics: null,
+          shippingAddress: ''
+        }
+      },
+      computed: {
+        cartTotal() {
+          return this.cart.reduce((sum, item) => sum + (item.meal_kit_price * item.quantity), 0);
+        }
+      },
+      mounted() {
+        this.token = localStorage.getItem('token');
+        const userData = localStorage.getItem('user');
+        if (this.token && userData) {
+          this.user = JSON.parse(userData);
+          this.switchView(this.getDefaultView());
+        }
+
+        // small effect: toggle parallax class for quote cards when entering viewport
+        this.observeQuotes();
+      },
+      methods: {
+        // Intersection observer to add subtle translate effect on scroll (non-invasive)
+        observeQuotes() {
+          try {
+            const els = document.querySelectorAll('.parallax');
+            if (!window.IntersectionObserver || !els.length) return;
+            const io = new IntersectionObserver((entries) => {
+              entries.forEach(e => {
+                if (e.isIntersecting) e.target.classList.remove('off');
+                else e.target.classList.add('off');
+              });
+            }, { threshold: 0.15 });
+            els.forEach(el => {
+              el.classList.add('off');
+              io.observe(el);
+            });
+          } catch (err) {
+            // silent fail - visual only
+          }
+        },
+
+        getDefaultView() {
+          if (this.user.role === 'contributor') return 'myRecipes';
+          if (this.user.role === 'chef') return 'pending';
+          if (this.user.role === 'customer') return 'browse';
+          return 'analytics';
+        },
+        async apiCall(method, url, data = null) {
+          try {
+            const config = { method, url: this.apiUrl + url };
+            if (this.token) config.headers = { Authorization: `Bearer ${this.token}` };
+            if (data) config.data = data;
+            const response = await axios(config);
+            return response.data;
+          } catch (error) {
+            this.showMessage(error.response?.data?.detail || 'An error occurred', 'error');
+            throw error;
+          }
+        },
+        showMessage(msg, type = 'success') {
+          this.message = msg;
+          this.messageType = type;
+          setTimeout(() => this.message = '', 3000);
+        },
+        async login() {
+          const data = await this.apiCall('post', '/auth/login', this.loginForm);
+          this.token = data.access_token;
+          this.user = data.user;
+          localStorage.setItem('token', this.token);
+          localStorage.setItem('user', JSON.stringify(this.user));
+          this.showMessage('Login successful!');
+          bootstrap.Modal.getInstance(document.getElementById('loginModal')).hide();
+          this.switchView(this.getDefaultView());
+        },
+        async register() {
+          await this.apiCall('post', '/auth/register', this.registerForm);
+          this.showMessage('Registration successful! Please login.');
+          bootstrap.Modal.getInstance(document.getElementById('registerModal')).hide();
+        },
+        logout() {
+          this.user = null;
+          this.token = null;
+          localStorage.removeItem('token');
+          localStorage.removeItem('user');
+          this.showMessage('Logged out successfully');
+        },
+        async submitRecipe() {
+          await this.apiCall('post', '/recipes', this.newRecipe);
+          this.showMessage('Recipe submitted!');
+          this.newRecipe = { title: '', description: '', ingredients: '', instructions: '', prep_time_minutes: '', cook_time_minutes: '', servings: '', difficulty_level: '' };
+          this.switchView('myRecipes');
+        },
+        async switchView(view) {
+          this.currentView = view;
+          if (view === 'myRecipes') await this.loadMyRecipes();
+          if (view === 'earnings') await this.loadEarnings();
+          if (view === 'browse') await this.loadAvailableRecipes();
+          if (view === 'orders') await this.loadOrders();
+        },
+        async loadMyRecipes() {
+          this.recipes = await this.apiCall('get', '/recipes');
+        },
+        async submitForReview(id) {
+          await this.apiCall('put', `/recipes/${id}/submit`);
+          this.showMessage('Recipe submitted for review!');
+          this.loadMyRecipes();
+        },
+        async loadPendingRecipes() {
+          this.pendingRecipes = await this.apiCall('get', '/recipes/pending');
+        },
+        async reviewRecipe(id, status, notes, price, inventory) {
+          const data = { status, chef_notes: notes };
+          if (status === 'approved') {
+            data.meal_kit_price = parseFloat(price);
+            data.inventory_count = parseInt(inventory) || 100;
+          }
+          await this.apiCall('put', `/recipes/${id}/review`, data);
+          this.showMessage(`Recipe ${status}!`);
+          this.loadPendingRecipes();
+        },
+        async loadAvailableRecipes() {
+          this.availableRecipes = await this.apiCall('get', '/recipes/available');
+        },
+        async addToCart(recipe) {
+          const existing = this.cart.find(item => item.recipe_id === recipe.recipe_id);
+          const itemToAdd = { ...recipe, quantity: 1 };
+          
+          // Fetch image from food API asynchronously (don't block cart addition)
+          if (!recipe.image_url) {
+            try {
+              const imgData = await this.apiCall('get', `/images/recipe/${encodeURIComponent(recipe.title)}`);
+              itemToAdd.image_url = imgData.image_url;
+            } catch (err) {
+              console.warn(`Could not fetch image for ${recipe.title}:`, err);
+              // Use placeholder if image fetch fails
+              itemToAdd.image_url = `https://via.placeholder.com/120x100?text=${recipe.title.replace(/ /g, '+')}`;
+            }
+          } else {
+            itemToAdd.image_url = recipe.image_url;
+          }
+          
+          if (existing) {
+            existing.quantity++;
+          } else {
+            this.cart.push(itemToAdd);
+          }
+          this.showMessage('Added to cart!');
+        },
+        updateQuantity(index, change) {
+          this.cart[index].quantity += change;
+          if (this.cart[index].quantity <= 0) this.removeFromCart(index);
+        },
+        removeFromCart(index) {
+          this.cart.splice(index, 1);
+        },
+        async placeOrder() {
+          if (!this.shippingAddress) {
+            this.showMessage('Please enter shipping address', 'error');
+            return;
+          }
+          const items = this.cart.map(item => ({ recipe_id: item.recipe_id, quantity: item.quantity }));
+          const response = await this.apiCall('post', '/orders', { shipping_address: this.shippingAddress, items });
+          
+          // Check if payment URL is provided (should redirect to PayPal)
+          if (response && response.payment && response.payment.payment_url) {
+            this.showMessage('Redirecting to PayPal payment...');
+            // Redirect to PayPal payment URL
+            setTimeout(() => {
+              window.location.href = response.payment.payment_url;
+            }, 1000);
+          } else {
+            this.showMessage('Order placed successfully!');
+            this.cart = [];
+            this.shippingAddress = '';
+            this.switchView('orders');
+          }
+        },
+        async loadOrders() {
+          this.orders = await this.apiCall('get', '/orders');
+        },
+        async loadEarnings() {
+          this.earnings = await this.apiCall('get', '/contributor/earnings');
+        },
+        async loadAnalytics() {
+          this.analytics = await this.apiCall('get', '/admin/analytics');
+        }
+      }
+    }).mount('#app');
+  </script>
+</body>
+</html>
